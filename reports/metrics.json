@@ -1,0 +1,37 @@
+{
+  "synthetic": false,
+  "model": "Random Forest",
+  "selection_reason": "ANN (MLP) has the highest CV F1 (0.9151), but Random Forest is only 0.0097 behind (<= 0.01). Choosing Random Forest because SHAP TreeExplainer gives exact, fast explanations for tree models.",
+  "n_train": 119,
+  "n_test": 51,
+  "test_metrics": {
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "confusion_matrix": [
+      [
+        27,
+        0
+      ],
+      [
+        0,
+        24
+      ]
+    ]
+  },
+  "leakage_check": {
+    "shared_test_ids": 0,
+    "shared_feature_rows": 0
+  },
+  "unseen_damage_check": {
+    "trained_on_states": "1-14",
+    "tested_on_states": "15-17",
+    "detection_rate_overall": 0.3333333333333333,
+    "detection_rate_per_state": {
+      "15": 0.0,
+      "16": 0.0,
+      "17": 1.0
+    }
+  }
+}

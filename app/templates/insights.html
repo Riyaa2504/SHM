@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XAI-SHM Model Insights</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>Explainable AI Structural Health Monitoring</h1>
+  <nav><a href="/">Dashboard</a><a href="/insights" class="active">Model insights</a></nav>
+</header>
+{% if synthetic %}<div class="synthetic">SYNTHETIC DATA - smoke test only, not real results</div>{% endif %}
+<div class="disclaimer" role="note">{{ disclaimer }}</div>
+
+<main>
+{% if not metrics %}
+  <p class="card">No results yet. Run <code>python run_pipeline.py</code> first.</p>
+{% else %}
+  <section class="card">
+    <h2>Selected model: {{ metrics.model }}</h2>
+    <p>{{ metrics.selection_reason }}</p>
+    <p class="muted">Train: {{ metrics.n_train }} tests &middot; Test: {{ metrics.n_test }} tests</p>
+    <table>
+      <thead><tr><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1-score</th></tr></thead>
+      <tbody><tr>
+        {% for k in ['accuracy', 'precision', 'recall', 'f1'] %}<td>{{ '%.4f' % metrics.test_metrics[k] }}</td>{% endfor %}
+      </tr></tbody>
+    </table>
+    {% if metrics.test_metrics.accuracy == 1.0 %}
+    <p class="muted">These scores are perfect on a small test set. Read the next box before relying on them.</p>
+    {% endif %}
+  </section>
+
+  {% if honest %}
+  <section class="card caution" aria-labelledby="honest-title">
+    <h2 id="honest-title">How much to trust these scores</h2>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Held-out test F1</div>
+        <div class="stat-value">{{ '%.3f' % metrics.test_metrics.f1 }}</div>
+        <div class="stat-note">Only {{ honest.n_test }} tests, from the same states as the training data.
+          With this sample size the true accuracy could plausibly be anywhere from
+          {{ '%.1f' % (honest.ci_low * 100) }}% to {{ '%.1f' % (honest.ci_high * 100) }}% (95% interval).</div>
+      </div>
+      {% if honest.cv %}
+      <div class="stat">
+        <div class="stat-label">Cross-validation F1 ({{ metrics.model }})</div>
+        <div class="stat-value">{{ '%.3f' % honest.cv.mean }} &plusmn; {{ '%.3f' % honest.cv.std }}</div>
+        <div class="stat-note">5-fold, training set only. A more cautious estimate than the single test split.</div>
+      </div>
+      {% endif %}
+      {% if honest.unseen %}
+      <div class="stat stat-warn">
+        <div class="stat-label">Unseen damage detected</div>
+        <div class="stat-value">{{ '%.0f' % (honest.unseen.overall * 100) }}%</div>
+        <div class="stat-note">Trained on states {{ honest.unseen.trained_on }}, tested on never-seen damage states
+          {{ honest.unseen.tested_on }}. Detected per state:
+          {% for s, r in honest.unseen.per_state %}state {{ s }} {{ '%.0f' % (r * 100) }}%{% if not loop.last %}, {% endif %}{% endfor %}.</div>
+      </div>
+      {% endif %}
+    </div>
+    <p class="note">
+      {% if metrics.test_metrics.accuracy == 1.0 %}A perfect score on {{ honest.n_test }} tests means no mistakes were found in that sample, not that none exist.{% endif %}
+      The held-out tests come from the same states as the training tests, so the score shows the model recognises
+      conditions it has already seen. The cross-validation score and the unseen-damage rate are better guides to how it may behave on
+      new data. This is a laboratory demonstration on one benchmark structure.
+    </p>
+  </section>
+  {% endif %}
+
+  <div class="grid">
+    <section class="card">
+      <h3>Model comparison (5-fold CV on training set)</h3>
+      <table>
+        <thead><tr><th>Model</th><th>CV F1 mean</th><th>&plusmn; std</th></tr></thead>
+        <tbody>
+        {% for r in comparison %}
+          <tr{% if r.model == metrics.model %} class="selected"{% endif %}>
+            <td>{{ r.model }}</td><td>{{ '%.4f' % r.cv_f1_mean }}</td><td>{{ '%.4f' % r.cv_f1_std }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if images.model_comparison %}<img src="data:image/png;base64,{{ images.model_comparison }}" alt="Model comparison bar chart">{% endif %}
+    </section>
+    <section class="card">
+      <h3>Confusion matrix (test set)</h3>
+      {% if images.confusion_matrix %}<img src="data:image/png;base64,{{ images.confusion_matrix }}" alt="Confusion matrix">{% endif %}
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h3>Global SHAP summary</h3>
+      {% if images.shap_summary_beeswarm %}<img src="data:image/png;base64,{{ images.shap_summary_beeswarm }}" alt="SHAP beeswarm summary plot">{% endif %}
+      {% if images.shap_global_bar %}<img src="data:image/png;base64,{{ images.shap_global_bar }}" alt="Mean absolute SHAP bar chart">{% endif %}
+    </section>
+    <section class="card">
+      <h3>Contribution per sensor location</h3>
+      {% if images.shap_per_floor %}<img src="data:image/png;base64,{{ images.shap_per_floor }}" alt="Per-floor SHAP contribution chart">{% endif %}
+      {% if shap_summary %}<p>{{ shap_summary.engineering_validation.verdict }}</p>{% endif %}
+    </section>
+  </div>
+{% endif %}
+</main>
+</body>
+</html>

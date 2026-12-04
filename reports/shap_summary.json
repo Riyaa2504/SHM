@@ -1,0 +1,41 @@
+{
+  "synthetic": false,
+  "explainer": "TreeExplainer",
+  "base_value": 0.45156666666666523,
+  "n_explained": 51,
+  "top10_features": {
+    "floor2_skewness": 0.07867,
+    "floor3_skewness": 0.07068,
+    "floor3_crest_factor": 0.03663,
+    "floor1_energy_25_50Hz": 0.0312,
+    "floor3_energy_75_160Hz": 0.03084,
+    "floor3_peak": 0.03052,
+    "floor2_energy_75_160Hz": 0.02761,
+    "floor3_kurtosis": 0.0124,
+    "floor3_energy_0_25Hz": 0.01124,
+    "floor1_spectral_energy": 0.00877
+  },
+  "engineering_validation": {
+    "per_channel_mean_abs_shap": {
+      "base": 0.0369,
+      "floor1": 0.09123,
+      "floor2": 0.14737,
+      "floor3": 0.218
+    },
+    "top_channel": "floor3",
+    "top_channel_is_floor2_or_floor3": true,
+    "impact_features_floor2_3_in_top10": [
+      "floor3_crest_factor",
+      "floor3_peak",
+      "floor3_kurtosis"
+    ],
+    "verdict": "Most important channel is floor3. This AGREES with the bumper location between floors 2 and 3. Impact-sensitive floor2/floor3 features in the global top 10: ['floor3_crest_factor', 'floor3_peak', 'floor3_kurtosis']."
+  },
+  "additivity_check": {
+    "test_id": 4,
+    "base": 0.45156666666666523,
+    "sum_shap": -0.24156667275161453,
+    "model_probability": 0.21,
+    "ok": true
+  }
+}

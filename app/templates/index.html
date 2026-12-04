@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XAI-SHM Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <h1>Explainable AI Structural Health Monitoring</h1>
+  <nav><a href="/" class="active">Dashboard</a><a href="/insights">Model insights</a></nav>
+</header>
+{% if synthetic %}<div class="synthetic">SYNTHETIC DATA - smoke test only, not real results</div>{% endif %}
+<div class="disclaimer" role="note">{{ disclaimer }}</div>
+
+<main>
+  <section class="card controls">
+    <h2>1. Choose input</h2>
+    <label for="test-select">Held-out test (true state shown):</label>
+    <div class="row">
+      <select id="test-select">
+        {% for test_id, state, cls in tests %}
+        <option value="{{ test_id }}">Test {{ test_id }} - state {{ state }} ({{ cls }})</option>
+        {% endfor %}
+      </select>
+      <button id="predict-test">Analyse test</button>
+    </div>
+    <p class="or">or upload a CSV of raw accelerations (columns: base, floor1, floor2, floor3)</p>
+    <div class="row">
+      <input type="file" id="csv-file" accept=".csv">
+      <button id="predict-csv">Analyse CSV</button>
+    </div>
+    <p class="muted">Model: {{ model }}</p>
+  </section>
+
+  <p id="status" class="muted" aria-live="polite"></p>
+
+  <section id="result" hidden>
+    <div class="card verdict">
+      <h2 id="result-title"></h2>
+      <div class="badge-row">
+        <span id="badge" class="badge"></span>
+        <span class="confidence">confidence <strong id="confidence"></strong></span>
+        <span class="muted">base value &phi;<sub>0</sub> = <span id="base-value"></span></span>
+      </div>
+      <h3>Top 5 features by influence (either direction)</h3>
+      <table>
+        <thead><tr><th>Feature</th><th>Value</th><th>SHAP</th><th>Direction</th></tr></thead>
+        <tbody id="top-features"></tbody>
+      </table>
+      <p class="muted">SHAP values are in probability units for the Damaged class.</p>
+    </div>
+
+    <div class="card why" id="why-card" hidden>
+      <p class="question">The engineer asks:<br><strong id="why-question"></strong></p>
+      <p id="why-actual" class="actual" hidden></p>
+      <p class="predicted">The model predicted: <strong id="why-verdict"></strong>
+        &middot; <strong id="why-prob"></strong> predicted damage probability</p>
+      <h3 id="why-drivers-title"></h3>
+      <table>
+        <thead><tr><th>Feature</th><th>What it measures</th><th>SHAP value</th></tr></thead>
+        <tbody id="why-drivers"></tbody>
+      </table>
+      <h3>What does this tell us?</h3>
+      <div id="why-summary"></div>
+      <p id="why-counter" class="muted" hidden></p>
+      <p id="why-certainty"></p>
+      <p id="why-caveat" class="muted"></p>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h3>SHAP waterfall</h3><img id="waterfall" alt="SHAP waterfall plot for this prediction"></div>
+      <div class="card" id="signal-card"><h3>Raw signals</h3><img id="signals" alt="Raw accelerometer signals for the four channels"></div>
+    </div>
+  </section>
+</main>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+# Raw LANL data is large and redistributed by LANL; download it yourself.
+data/raw/*
+!data/raw/.gitkeep
+# Smoke-test outputs from --synthetic runs are never reported results.
+synthetic_outputs/
+.DS_Store
